@@ -29,14 +29,17 @@ public class ContactoServiceImpl implements ContactoService  {
 
 	
 	@Override
-	public Contacto recuperarContacto(String email) {
+	public Contacto recuperarContactoPorEmail(String email) {
+		if(!contactoRepository.existsByEmail(email)) {
+			throw new  ContactosExpection (ErrorCodeEnum.CONTACTO_NO_ENCONTRADO, "email no encontrado");
+		}
 		return contactoRepository.findByEmail(email);
 	}
 
 	@Override
-	public Contacto recuperarContacto(int idContacto) {
+	public Contacto recuperarContactoPorId(int idContacto) {
 		return contactoRepository.findById(idContacto)
-				.orElseThrow(()-> new ContactosExpection (ErrorCodeEnum.CONTACTO_NO_ENCONTRADO, "contacto no encontrado"));
+				.orElseThrow(()-> new ContactosExpection (ErrorCodeEnum.CONTACTO_NO_ENCONTRADO, "idcontacto no encontrado"));
 	}
 
 	

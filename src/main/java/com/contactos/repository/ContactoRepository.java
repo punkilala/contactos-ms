@@ -18,6 +18,7 @@ public interface ContactoRepository extends JpaRepository<Contacto, Integer> {
 	@Query("DELETE FROM Contacto c WHERE c.email = :email")
 	int eliminarPorEmail(@Param("email") String email);
 	
+	boolean existsByEmail (String email);
 	boolean existsByNombre(String  nombre);
 
 }
