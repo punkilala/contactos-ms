@@ -3,11 +3,12 @@ package com.contactos.service;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.contactos.entity.Contacto;
+import com.contactos.enums.ErrorCodeEnum;
+import com.contactos.exceptions.ContactosExpection;
 import com.contactos.repository.ContactoRepository;
 import lombok.AllArgsConstructor;
 
@@ -21,7 +22,7 @@ public class ContactoServiceImpl implements ContactoService  {
 	@Override
 	public Contacto agregarContacto(Contacto contacto) {
 		if(contactoRepository.existsByNombre(contacto.getNombre())) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT, "nombre ya existe");
+			throw new ContactosExpection(ErrorCodeEnum.VALIDACION_INPUT, "nombre ya existe");
 		}
 		return contactoRepository.save(contacto);	
 	}
@@ -35,16 +36,16 @@ public class ContactoServiceImpl implements ContactoService  {
 	@Override
 	public Contacto recuperarContacto(int idContacto) {
 		return contactoRepository.findById(idContacto)
-				.orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "contacto no encontrado"));
+				.orElseThrow(()-> new ContactosExpection (ErrorCodeEnum.CONTACTO_NO_ENCONTRADO, "contacto no encontrado"));
 	}
 
 	
 	@Override
-	public Integer eliminarContacto(String email) {
+	public Integer eliminarContacto(String email)  {
 		
 		Integer result= contactoRepository.eliminarPorEmail(email);	
 		if(result == 0) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "contacto no encontrado");
+			throw new  ContactosExpection (ErrorCodeEnum.CONTACTO_NO_ENCONTRADO, "contacto no encontrado");
 		}
 		return result;
 	}
@@ -52,9 +53,9 @@ public class ContactoServiceImpl implements ContactoService  {
 	@Override
 	public void eliminarContacto(int idContacto) {
 		if (!contactoRepository.existsById(idContacto)) {
-	        throw new ResponseStatusException(
-	            HttpStatus.NOT_FOUND,
-	            "contacto no encontrado"
+	        throw new ContactosExpection(
+	        	ErrorCodeEnum.CONTACTO_NO_ENCONTRADO,
+	            "IDcontacto no encontrado"
 	        );
 	    }
 		contactoRepository.deleteById(idContacto);	
@@ -69,7 +70,7 @@ public class ContactoServiceImpl implements ContactoService  {
 	@Override
 	public Contacto actualizarContacto(Contacto contacto) {
 		if(!contactoRepository.existsById(contacto.getIdContacto())) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "contacto no existe");
+			throw new ContactosExpection(ErrorCodeEnum.CONTACTO_NO_ENCONTRADO, "contacto no existe");
 		}
 		return contactoRepository.save(contacto);	
 	}
