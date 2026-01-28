@@ -6,7 +6,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -16,9 +18,12 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.provisioning.JdbcUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
+import com.contactos.jwt.JWTAuthorizationFilter;
+
 @EnableWebSecurity
 @Configuration
 public class SecurityConfig {
+
 //	@Bean
 //	public InMemoryUserDetailsManager userDetails () throws Exception{
 //		List<UserDetails> users = List.of(
@@ -31,15 +36,17 @@ public class SecurityConfig {
 //	}
 //	
 	@Bean
-	public SecurityFilterChain filterChain (HttpSecurity http) throws Exception {
+	public SecurityFilterChain filterChain (HttpSecurity http, AuthenticationManager authManager) throws Exception {
+		
 		http.csrf(cur->cur.disable())
 			.authorizeHttpRequests(auth->
-				auth.requestMatchers(HttpMethod.GET, "/contactos").hasAuthority("ROLE_USERS")
-					.requestMatchers(HttpMethod.POST, "/contacto*").hasAuthority("ROLE_OPERATOR")
-					.requestMatchers(HttpMethod.DELETE, "/contacto/eliminarPorId/**").hasAuthority("ROLE_ADMIN")
-					.requestMatchers(HttpMethod.DELETE, "/contacto/eliminarPorEmail/**").hasAuthority("ROLE_ADMIN")
+				auth.requestMatchers(HttpMethod.GET, "/contactos").hasAnyRole("USERS", "ADMIN")
+					.requestMatchers(HttpMethod.POST, "/contacto*").hasAnyRole("OPERATOR", "ADMIN")
+					.requestMatchers(HttpMethod.DELETE, "/contacto/eliminarPorId/**").hasRole("ADMIN")
+					.requestMatchers(HttpMethod.DELETE, "/contacto/eliminarPorEmail/**").hasRole("ADMIN")
 					.anyRequest().permitAll())
-			.httpBasic(Customizer.withDefaults());
+			.addFilter(new JWTAuthorizationFilter(authManager));
+		
 
 		return http.build();
 		
@@ -49,6 +56,8 @@ public class SecurityConfig {
 	public BCryptPasswordEncoder encoder() {
 		return new BCryptPasswordEncoder();
 	}
+	
+	
 	
 	@Bean
 	public JdbcUserDetailsManager userBdd() {
@@ -64,5 +73,10 @@ public class SecurityConfig {
 		
 		return jdbc;
 		
+	}
+	
+	@Bean
+	public AuthenticationManager authenticationManager(AuthenticationConfiguration conf) throws Exception {
+		return conf.getAuthenticationManager();
 	}
 }
